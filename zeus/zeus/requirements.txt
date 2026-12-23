@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+nbformat
+jupyter_client
+ipykernel
+psutil
+torch
+huggingface_hub

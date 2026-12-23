@@ -1,0 +1,156 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Zeus Notebook</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<script src="/vendor/marked.min.js"></script><script src="/vendor/purify.min.js"></script>
+<link rel="icon" href="/vendor/logo.png">
+<style>
+:root{color-scheme:dark;--bg:#100b0b;--card:#1a1111;--line:#ffffff14;--dim:#a8908c;--red:#d4140a;--ember:#ff5a1f}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;color:#f7eeec;font:14px Outfit,sans-serif;background:radial-gradient(900px 500px at 0 0,#6e130c55,transparent),radial-gradient(700px 500px at 100% 100%,#ff5a1f1f,transparent),var(--bg) fixed}
+button,select,input,textarea{font:inherit;color:inherit;background:#ffffff0a;border:1px solid var(--line);border-radius:8px;padding:6px 10px;max-width:100%;min-width:0}
+button{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:.15s}button:hover{background:#ff5a1f22;border-color:#ff5a1f66}
+:focus-visible{outline:2px solid var(--ember);outline-offset:1px}option{background:var(--card)}svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:10px 20px;background:#100b0bd9;backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+#logo{width:38px;height:38px;object-fit:contain;filter:drop-shadow(0 0 8px #ff3b1077)}.brand{font-weight:600;letter-spacing:.35em;font-size:13px}
+#name{flex:1;background:none;border-color:transparent;font-size:17px}#name:hover{border-color:var(--line)}
+.pill{display:flex;align-items:center;gap:7px;color:var(--dim);white-space:nowrap}#ks::before{content:"";display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:50%;background:#777}#ks[data-s=idle]::before{background:#4ade80}#ks[data-s=busy]::before{background:var(--ember);box-shadow:0 0 8px var(--ember)}#ks[data-s=dead]::before,#ks[data-s=stopped]::before{background:var(--red)}
+#app{display:grid;grid-template-columns:minmax(0,1fr) 290px}#app.solo{grid-template-columns:minmax(0,1fr)}#app.solo aside{display:none}
+main{width:100%;max-width:960px;margin:0 auto;padding:18px 20px 80px}
+.tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:16px}.tools i{width:1px;height:22px;background:var(--line);margin:0 4px}
+.primary{background:linear-gradient(135deg,var(--red),var(--ember));border:0;font-weight:600}.primary:hover{filter:brightness(1.15);background:linear-gradient(135deg,var(--red),var(--ember))}
+.cell{position:relative;display:grid;grid-template-columns:46px minmax(0,1fr);gap:8px;margin-bottom:14px;padding:12px 12px 12px 6px;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.cell:focus-within{border-color:#ff5a1f77}.cell.md{background:transparent}
+.gut{display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--dim);font:11px 'JetBrains Mono',monospace}.gut button{width:30px;height:30px;padding:0;border-radius:50%}
+.body{min-width:0}textarea{display:block;width:100%;resize:vertical;font:13px/1.6 'JetBrains Mono',monospace;background:#0000004d;padding:10px 12px}
+.bar{position:absolute;top:6px;right:8px;display:flex;gap:2px;padding:2px;background:#241716;border:1px solid var(--line);border-radius:9px;opacity:0;pointer-events:none;z-index:1}.bar button{border:0;background:none;padding:4px 6px}
+.cell:hover .bar,.cell:focus-within .bar{opacity:1;pointer-events:auto}@media(hover:none){.bar{position:static;grid-column:1/-1;justify-self:end;opacity:1;pointer-events:auto}}
+.out{margin-top:8px;padding:2px 12px}pre{white-space:pre-wrap;overflow-x:auto;margin:6px 0;font:12.5px/1.6 'JetBrains Mono',monospace}.err{color:#ffaf9c;background:#d4140a18;border-left:3px solid var(--red);padding:8px 10px;border-radius:6px}img{max-width:100%}
+.spin{width:30px;height:30px;border-radius:50%;background:conic-gradient(transparent,var(--red),var(--ember),#ffd166);-webkit-mask:radial-gradient(farthest-side,transparent 62%,#000 65%);mask:radial-gradient(farthest-side,transparent 62%,#000 65%);animation:s .8s linear infinite}@keyframes s{to{transform:rotate(1turn)}}
+.busy::after{content:"";position:absolute;left:0;top:0;height:2px;width:35%;background:linear-gradient(90deg,transparent,var(--ember),transparent);animation:w 1.3s ease-in-out infinite}@keyframes w{from{transform:translateX(-100%)}to{transform:translateX(300%)}}
+.add{display:flex;gap:8px;justify-content:center;border-top:1px dashed var(--line);padding-top:14px}
+aside{display:flex;flex-direction:column;gap:12px;padding:18px 16px;border-left:1px solid var(--line);background:#140d0d99}
+.card{padding:14px;background:var(--card);border:1px solid var(--line);border-radius:14px}h3{margin:0 0 8px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);font-weight:600}
+label{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:7px 0}.wide,audio{width:100%}.row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+input[type=checkbox]{appearance:none;width:36px;height:20px;padding:0;border-radius:20px;background:#ffffff1c;position:relative;cursor:pointer;flex:none}input[type=checkbox]::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:.2s}input:checked[type=checkbox]{background:var(--red)}input:checked[type=checkbox]::after{left:18px}
+input[type=range]{accent-color:var(--ember);padding:0;background:none;border:0}small,summary{color:var(--dim)}summary{cursor:pointer}
+#sys{display:grid;grid-template-columns:1fr 1fr;gap:8px}#sys div{background:#0000004d;border-radius:8px;padding:7px 9px}#sys small{display:block}
+#art{border-radius:10px;margin:8px 0}#art:not([src]){display:none}
+#msg{position:fixed;left:16px;bottom:16px;z-index:9;max-width:min(520px,90vw);margin:0;padding:10px 14px;background:#241716;border:1px solid #ff5a1f55;border-radius:10px;box-shadow:0 8px 30px #0008}#msg:empty{display:none}
+dialog{width:min(480px,88vw);color:inherit;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;text-align:right}dialog::backdrop{background:#000a;backdrop-filter:blur(4px)}
+#drop{display:flex;flex-direction:column;width:100%;margin-bottom:10px;padding:38px 12px;border:2px dashed #ff5a1f88;border-radius:12px}#drop img{width:64px}
+@media(max-width:760px){#app{grid-template-columns:minmax(0,1fr)}aside{position:fixed;top:59px;right:0;bottom:0;width:min(310px,92vw);overflow:auto;background:#140d0df7;z-index:4}.brand,.pill b+span{display:none}header{padding:10px;gap:8px}main{padding:12px 10px 80px}}
+@media(prefers-reduced-motion:reduce){.busy::after{display:none}}
+</style>
+<header><img id="logo" src="/vendor/logo.png" alt="Zeus logo"><span class="brand">ZEUS</span><input id="name" aria-label="Notebook name (edit to rename)"><span class="pill"><b id="ks">…</b></span><button onclick="panels()" data-i="panels" aria-label="Show or hide panels" title="Panels"></button></header>
+<div id="app"><main>
+<div class="tools"><button class="primary" onclick="runAll()" data-i="run">Run all</button><button onclick="kernel('interrupt')" data-i="stop" title="Interrupt" aria-label="Interrupt"></button><button onclick="kernel('restart')" data-i="restart" title="Restart kernel" aria-label="Restart kernel"></button><button onclick="kernel('start')">Start</button><button onclick="kernel('stop')">Shut down</button><i></i>
+<select id="files" onchange="open_(this.value)" aria-label="Open notebook"></select><button onclick="create()" data-i="+below">New</button><button onclick="dz.showModal()" data-i="open">Open files</button><button onclick="save()" data-i="save" title="Save" aria-label="Save"></button><button onclick="clearAll()" data-i="clear" title="Clear all outputs" aria-label="Clear all outputs"></button><button onclick="del()" data-i="delete" title="Delete notebook" aria-label="Delete notebook"></button></div>
+<div id="cells"></div><div class="add"><button onclick="add('code')" data-i="+below">Code</button><button onclick="add('markdown')" data-i="+below">Text</button></div><p id="msg" role="status"></p></main>
+<aside>
+<div class="card"><label><b>DDM</b><input type="checkbox" id="ddm"></label><details><summary>Talos and DDM settings</summary><pre id="tstat">checking…</pre>
+<label>Mode<select id="mode"><option>T1 disk tier</option><option>TALL</option><option selected>TALLX1</option></select></label><label>Model<select id="preset"><option>tiny</option><option>tiny_1m</option><option>tiny_10m</option></select></label><label>Weights<select id="checkpoint" style="width:150px"></select></label>
+<label>Prompt token IDs</label><textarea id="prompt">1 2 3 5 8 13</textarea><label>Temperature<input id="temperature" type="number" value="0" step=".1" style="width:80px"></label><label>Top-p<input id="top_p" type="number" value="1" step=".05" style="width:80px"></label><label>Max tokens<input id="max" type="number" value="128" style="width:80px"></label>
+<div class="row"><button class="primary" onclick="gen()">Generate</button><button onclick="compare()">Compare</button><button onclick="api('unload',{}).then(talos)">Unload</button></div><pre id="out"></pre><small>Live generation runs on CPU. PFX and COW are benchmark-only in the repo.</small></details></div>
+<div class="card"><label><b>Telemetry tracker</b><input type="checkbox" id="tel"></label><small>Applies to the training notebook's publishers from the next run.</small></div>
+<div class="card"><h3>System</h3><div id="sys">loading…</div></div>
+<div class="card"><h3>Local music</h3><div id="song">No files chosen</div><audio id="au" controls></audio><div class="row"><button onclick="play(n-1)">Previous</button><button onclick="play(n+1)">Next</button><button onclick="dz.showModal()">Add music</button></div>
+<label>Pulse logo<input type="checkbox" id="fx" checked></label><label>Pulse outlines<input type="checkbox" id="fxb" checked></label><label>Intensity<input type="range" id="amp" max="2" step=".1" value="1"></label></div>
+<div class="card"><h3>Spotify Premium</h3><div id="track">Not connected</div><img id="art" alt=""><input id="cid" class="wide" placeholder="Client ID"><div class="row"><button onclick="login()">Connect Spotify</button></div>
+<div id="sc" hidden><input id="seek" type="range" class="wide" aria-label="Seek"><div class="row"><button onclick="P.previousTrack()">Previous</button><button id="pp" onclick="P.togglePlay()">play</button><button onclick="P.nextTrack()">Next</button><button onclick="sp('me/player',{device_ids:[dev]})">Play here</button></div><label>Volume<input type="range" max="1" step=".05" value=".5" oninput="P.setVolume(+this.value)"></label></div></div>
+<div class="card"><h3>Server token</h3><input id="tok" type="password" class="wide" placeholder="Token or printed URL" aria-label="Server token"><div class="row"><button onclick="connect()">Connect</button></div></div>
+</aside></div>
+<dialog id="dz"><button id="drop"><img src="/vendor/logo.png" alt=""><b>Drop files here</b><small>.ipynb or audio. Click to browse.</small></button><input id="pick" type="file" accept=".ipynb,audio/*" multiple hidden><button onclick="dz.close()">Cancel</button></dialog>
+<script>
+const $=id=>document.getElementById(id), qs=new URLSearchParams(location.search), S=sessionStorage;
+if(qs.get('t'))localStorage.zt=qs.get('t');
+const say=s=>{$('msg').textContent=s;clearTimeout(say.t);say.t=setTimeout(()=>$('msg').textContent='',6000)};
+// every server request goes through here, so none can miss the token
+async function api(u,b,method){let r;try{r=await fetch('/api/'+u,{method:method||(b?'POST':'GET'),headers:{'x-token':localStorage.zt||'','content-type':'application/json'},body:b&&JSON.stringify(b)})}catch(e){say('Server unreachable. Is server.py running?');throw Error('Server unreachable. Is server.py running?')}
+const j=await r.json().catch(()=>null);
+if(r.status==401){say('Access token missing or out of date. Open the newest URL printed by server.py.');if(u!='system'){$('app').classList.remove('solo');$('tok').focus()}throw Error('Server rejected the token (401). The server restarted or an old one is still running. Paste the newest token in the Server token box.')}
+if(!r.ok||j===null){const d=j?.detail||'Request failed ('+r.status+')';say(d);throw Error(d)}return j}
+let cells=[],cur='',dirty=false,meta={},timer,chain=Promise.resolve();
+const text=s=>Array.isArray(s)?s.join(''):s||'', uid=()=>Math.random().toString(36).slice(2,10), url=n=>'notebooks/'+encodeURIComponent(n);
+function touch(){dirty=true;clearTimeout(timer);timer=setTimeout(save,1500)}
+const cell=t=>({id:uid(),cell_type:t,source:'',metadata:{},outputs:[],execution_count:null});
+function add(t,i=cells.length){cells.splice(i,0,cell(t));touch();draw()}
+function draw(){const q=()=>[...document.querySelectorAll('.cell textarea')],f=document.activeElement,k=q().indexOf(f),p=f?.selectionStart;
+$('cells').replaceChildren(...(cells.length?cells.map(view):[Object.assign(document.createElement('p'),{textContent:'Empty notebook. Add a cell.'})]));
+if(k>=0){const t=q()[k];t?.focus();t?.setSelectionRange(p,p)}}
+const IC={run:'M7 5v14l11-7z',stop:'M7 7h10v10H7z',restart:'M4 12a8 8 0 1 0 3-6M4 3v5h5',panels:'M4 5h16v14H4zM15 5v14',open:'M3 7h6l2 2h10v10H3z',save:'M5 4h12l2 2v14H5zM8 4v5h7M8 20v-6h8v6',clear:'M5 19h14M7 15l8-10 4 3-8 10H8z','delete':'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13',up:'M6 14l6-6 6 6',down:'M6 10l6 6 6-6','+above':'M12 3v10M7 8h10M5 19h14','+below':'M12 11v10M7 16h10M5 5h14',duplicate:'M9 9h11v11H9zM5 15H4V4h11v1'};
+const icon=n=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[n]}"/></svg>`;
+for(const b of document.querySelectorAll('[data-i]'))b.insertAdjacentHTML('afterbegin',icon(b.dataset.i));
+function view(c,i){const d=document.createElement('div'),code=c.cell_type=='code',busy=c.state=='running'||c.state=='queued';d.className='g cell'+(busy?' busy':'')+(code?'':' md');
+const mk=(t,x,p=d,cl='')=>{const e=document.createElement(t);if(x!=null)e.textContent=x;e.className=cl;p.append(e);return e};
+const gut=mk('div',null,d,'gut'),body=mk('div',null,d,'body'),bar=mk('div',null,d,'bar');
+const btn=(n,f,p=bar)=>{const b=mk('button',null,p);b.innerHTML=icon(n);b.title=n;b.setAttribute('aria-label',n);b.onclick=f},move=j=>{if(cells[j]){[cells[i],cells[j]]=[cells[j],cells[i]];touch();draw()}};
+const a=mk('textarea',null,body);a.value=c.source;a.rows=Math.max(1,c.source.split('\n').length);a.spellcheck=false;a.placeholder=code?'Write Python, then Shift+Enter':'Write Markdown';a.setAttribute('aria-label',c.cell_type+' cell '+(i+1));
+a.oninput=()=>{c.source=a.value;a.rows=a.value.split('\n').length;touch()};
+let md;const show_=()=>{if(!c.source.trim()||!window.DOMPurify)return;md.innerHTML=DOMPurify.sanitize(marked.parse(c.source));md.hidden=false;a.hidden=true};
+a.onkeydown=e=>{if(e.key=='Enter'&&(e.shiftKey||e.ctrlKey)){e.preventDefault();code?run(c):show_();if(e.shiftKey){if(i==cells.length-1)add('code');document.querySelectorAll('.cell textarea')[i+1]?.focus()}}};
+if(!code){md=mk('div',null,body);md.hidden=true;md.tabIndex=0;md.title='Double-click to edit';md.ondblclick=md.onkeydown=e=>{if(e.key&&e.key!='Enter')return;e.preventDefault();md.hidden=true;a.hidden=false;a.focus()};a.onblur=show_;show_()}
+if(code){busy?mk('span',null,gut,'spin'):btn('run',()=>run(c),gut);mk('span',`[${busy?'*':c.execution_count??' '}]`,gut);btn('clear',()=>{c.outputs=[];c.execution_count=null;c.state='';touch();draw()})}
+btn('+above',()=>add('code',i));btn('+below',()=>add('code',i+1));btn('up',()=>move(i-1));btn('down',()=>move(i+1));
+btn('duplicate',()=>{cells.splice(i+1,0,{...structuredClone(c),id:uid()});touch();draw()});btn('delete',()=>{cells.splice(i,1);touch();draw()});
+if(c.outputs?.length){const box=mk('div',null,body,'out');for(const o of c.outputs){const png=o.data?.['image/png'];if(png)mk('img',null,box).src='data:image/png;base64,'+text(png);else mk('pre',o.traceback?o.traceback.join('\n').replace(/\x1b\[[\d;]*m/g,''):text(o.text??o.data?.['text/plain']),box,o.traceback||o.name=='stderr'?'err':'')}}
+return d}
+// runs are queued one at a time
+function run(c){if(c.cell_type!='code')return Promise.resolve('ok');c.state='queued';draw();
+return chain=chain.then(async()=>{c.state='running';c.outputs=[];draw();try{const r=await api('run',{code:c.source,telemetry:$('tel').checked});c.outputs=r.outputs;c.execution_count=r.count;c.state=r.status}catch(e){c.outputs=[{output_type:'error',traceback:['Request failed: '+e.message]}];c.state='error'}touch();draw();return c.state})}
+async function runAll(){for(const c of [...cells])if(await run(c)!='ok')break}
+function clearAll(){for(const c of cells){c.outputs=[];c.execution_count=null;c.state=''}touch();draw()}
+async function kernel(a){say(a+'…');await api('kernel/'+a,{});say('Kernel '+a+' done');poll()}
+const nb=()=>({nbformat:4,nbformat_minor:5,metadata:meta,cells:cells.map(({state,...x})=>{if(x.cell_type!='code'){delete x.outputs;delete x.execution_count}return x})});
+async function save(){clearTimeout(timer);if(!cur||!dirty)return;dirty=false;try{await api(url(cur),nb(),'PUT');say('Saved '+cur)}catch(e){dirty=true;throw e}}
+async function list(){const l=await api('notebooks');$('files').replaceChildren(...l.map(n=>new Option(n,n,false,n==cur)));return l}
+function use(j,n){meta=j.metadata||{};cells=j.cells.map(c=>({...c,id:c.id||uid(),source:text(c.source)}));cur=n;$('name').value=localStorage.nb=n;dirty=false;draw()}
+async function open_(n){await save();use(await api(url(n)),n);await list()}
+async function put(n,j){await save();if((await list()).includes(n))return say('A notebook named '+n+' already exists');await api(url(n),j,'PUT');await open_(n)}
+const blank=()=>({nbformat:4,nbformat_minor:5,metadata:{},cells:[cell('code')]});
+async function create(){let i=1;const l=await list();while(l.includes(`Notebook ${i}.ipynb`))i++;await put(`Notebook ${i}.ipynb`,blank())}
+async function free(base){const l=await list();let n=base+'.ipynb',i=2;while(l.includes(n))n=`${base} ${i++}.ipynb`;return n}
+async function take(files){const f=[...files],music=f.filter(x=>x.type.startsWith('audio/')),books=f.filter(x=>/\.ipynb$/i.test(x.name));$('dz').close();
+if(music.length){songs=music;play(0)}if(!music.length&&!books.length)say('Choose .ipynb or audio files');
+for(const x of books)try{const j=JSON.parse(await x.text());if(!Array.isArray(j.cells))throw Error('no cells found (nbformat 4 is required)');await put(await free(x.name.slice(0,-6).replace(/[^\w\- ]+/g,'_')),j);say(`Imported ${x.name}: ${j.cells.length} cells`)}catch(e){say(`Could not import ${x.name}: ${e.message}`)}}
+ondragover=e=>e.preventDefault();ondragenter=e=>{if(e.dataTransfer.types.includes('Files')&&!$('dz').open)$('dz').showModal()};ondrop=e=>{e.preventDefault();take(e.dataTransfer.files)};
+$('drop').onclick=()=>$('pick').click();$('pick').onchange=e=>{take(e.target.files);e.target.value=''};
+function panels(){localStorage.solo=$('app').classList.toggle('solo')}
+if(localStorage.solo?localStorage.solo=='true':innerWidth<760)$('app').classList.add('solo');
+async function boot(){if(!cur&&dirty&&cells.length)await put(await free('Recovered'),nb());await save();const l=await list();if(!cur)l.length?await open_(l.includes(localStorage.nb)?localStorage.nb:l[0]):await create();poll();talos()}
+async function connect(){const v=$('tok').value.trim();if(!v)return say('Paste the token first');localStorage.zt=v.match(/[?&]t=([\w-]+)/)?.[1]||v;$('tok').value='';try{await api('system');await boot();say('Connected')}catch{}}
+async function del(){if(!confirm('Delete '+cur+' permanently?'))return;clearTimeout(timer);await api(url(cur),null,'DELETE');cur='';dirty=false;const l=await list();l.length?await open_(l[0]):await create()}
+$('name').onchange=async e=>{let to=e.target.value.trim();if(!to.endsWith('.ipynb'))to+='.ipynb';try{await save();await api(url(cur)+'/rename',{to});cur=localStorage.nb=to;await list()}catch{}e.target.value=cur};
+onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key=='s'){e.preventDefault();save()}};onbeforeunload=e=>{if(dirty)e.preventDefault()};
+for(const id of ['ddm','tel','fx','fxb','amp','mode','preset','cid']){const e=$(id),k=e.type=='checkbox'?'checked':'value';if(localStorage[id]!=null)e[k]=k=='checked'?localStorage[id]=='true':localStorage[id];e.onchange=()=>localStorage[id]=e[k]}
+const form=mode=>({mode,...Object.fromEntries(['preset','checkpoint','prompt','temperature','top_p','max'].map(i=>[i,$(i).value]))});
+const show=r=>`${r.mode}${r.untrained?' (untrained weights)':''}\nTTFT ${r.ttft_ms} ms\n${r.tokens_per_s} tok/s, decode ${r.decode_tokens_per_s}\nKV RAM ${r.persistent_kv_bytes} B\n${r.tokens.join(' ')}\n`;
+async function generate(modes){$('out').textContent='Generating…';try{const o=[];for(const m of modes)o.push(show(await api('generate',form(m))));$('out').textContent=o.join('\n');talos()}catch(e){$('out').textContent='Failed: '+e.message}}
+const gen=()=>generate([$('ddm').checked?$('mode').value:'baseline']), compare=()=>generate(['baseline',$('mode').value]);
+async function talos(){const t=await api('talos');$('tstat').textContent=`repo: ${t.repo?'found':'missing'}\ntorch: ${t.torch||'not installed'}\nGPU: ${t.cuda?'available':'none'}\nloaded: ${t.loaded[0]||'none'}`;const v=$('checkpoint').value;$('checkpoint').replaceChildren(new Option('untrained',''),...t.checkpoints.map(p=>new Option(p.split('/').pop(),p)));$('checkpoint').value=v}
+async function poll(){try{const s=await api('system');$('ks').textContent=$('ks').dataset.s=s.Kernel;$('sys').replaceChildren(...Object.entries(s).filter(x=>x[0]!='Kernel').map(([k,v])=>{const d=document.createElement('div'),l=document.createElement('small'),b=document.createElement('b');l.textContent=k;b.textContent=v;d.append(l,b);return d}))}catch{$('ks').textContent='unavailable'}}
+// local audio: bass energy drives the pulse
+let songs=[],n=0,an,data,level=0;const au=$('au'),calm=matchMedia('(prefers-reduced-motion:reduce)');
+function play(i){if(!songs.length)return say('Choose music files first');n=(i+songs.length)%songs.length;URL.revokeObjectURL(au.src);au.src=URL.createObjectURL(songs[n]);$('song').textContent=songs[n].name;au.play()}
+au.onended=()=>play(n+1);
+au.onplay=()=>{if(!an){const x=new AudioContext();an=x.createAnalyser();an.fftSize=256;x.createMediaElementSource(au).connect(an);an.connect(x.destination);data=new Uint8Array(an.frequencyBinCount)}an.context.resume()};
+(function tick(){requestAnimationFrame(tick);let v=0;if(an&&!au.paused){an.getByteFrequencyData(data);v=data.slice(0,8).reduce((a,b)=>a+b,0)/2040}
+level+=(v-level)*.3;const a=calm.matches?0:+$('amp').value;$('logo').style.transform=`scale(${1+($('fx').checked?a*level*.5:0)})`;
+for(const e of document.querySelectorAll('.cell'))e.style.boxShadow=`0 0 ${$('fxb').checked?a*level*35:0}px #ff5a4a`})();
+// Spotify with PKCE: no client secret
+let P,dev;const redirect=location.origin+'/';
+const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'');
+async function login(){if(!$('cid').value)return say('Enter your Spotify client ID');localStorage.cid=$('cid').value;S.v=b64(crypto.getRandomValues(new Uint8Array(64)));S.s=uid()+uid();const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(S.v));await save();
+location='https://accounts.spotify.com/authorize?'+new URLSearchParams({response_type:'code',client_id:$('cid').value,redirect_uri:redirect,state:S.s,code_challenge_method:'S256',code_challenge:b64(h),scope:'streaming user-read-email user-read-private user-read-playback-state user-modify-playback-state'})}
+async function exchange(p){const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',body:new URLSearchParams({client_id:$('cid').value,...p})}),j=await r.json();if(!r.ok){delete S.rt;$('track').textContent='Sign-in failed or expired. Connect again.';throw Error(j.error)}S.at=j.access_token;if(j.refresh_token)S.rt=j.refresh_token;S.exp=Date.now()+(j.expires_in-60)*1000}
+async function token(){if(Date.now()>+S.exp)await exchange({grant_type:'refresh_token',refresh_token:S.rt});return S.at}
+async function sp(u,b){const r=await fetch('https://api.spotify.com/v1/'+u,{method:'PUT',headers:{Authorization:'Bearer '+await token()},body:JSON.stringify(b)});if(!r.ok)say('Spotify error '+r.status)}
+window.onSpotifyWebPlaybackSDKReady=()=>{P=new Spotify.Player({name:'Zeus Notebook',getOAuthToken:async f=>f(await token()),volume:.5});
+P.addListener('ready',x=>{dev=x.device_id;$('sc').hidden=false;$('track').textContent='Ready. Press play here.'});P.addListener('not_ready',()=>$('track').textContent='Device offline');
+for(const e of ['initialization_error','authentication_error','account_error','playback_error'])P.addListener(e,x=>$('track').textContent=x.message);
+P.addListener('player_state_changed',s=>{if(!s)return $('track').textContent='Playing on another device';const t=s.track_window.current_track;$('track').textContent=`${t.name} by ${t.artists.map(a=>a.name).join(', ')} (${s.paused?'paused':'playing'})`;$('art').src=t.album.images[0]?.url||'';$('pp').textContent=s.paused?'play':'pause';$('seek').max=s.duration;$('seek').value=s.position});P.connect()};
+$('seek').onchange=e=>P.seek(+e.target.value);
+setInterval(async()=>{const s=await P?.getCurrentState();if(s)$('seek').value=s.position},1000);
+(async()=>{const code=qs.get('code'),ok=code&&qs.get('state')==S.s;history.replaceState(0,'','/');
+try{if(ok)await exchange({grant_type:'authorization_code',code,redirect_uri:redirect,code_verifier:S.v})}catch{}
+if(S.rt){const s=document.createElement('script');s.src='https://sdk.scdn.co/spotify-player.js';document.body.append(s)}
+setInterval(poll,3000);await boot()})();
+</script>
